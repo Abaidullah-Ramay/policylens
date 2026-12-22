@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # CI never calls a model: fixture mode only.
+      POLICYLENS_LLM_PROVIDER: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.5"
+      - name: Install
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check src tests
+      - name: Format
+        run: uv run ruff format --check src tests
+      - name: Type check
+        run: uv run mypy
+      - name: Tests (unit + integration; browser e2e is opt-in)
+        run: uv run pytest
+      - name: Seed and evaluate (fixture)
+        run: |
+          uv run policylens seed
+          uv run policylens eval --split dev
+          uv run policylens eval --split holdout

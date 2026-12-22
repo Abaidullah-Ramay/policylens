@@ -1,0 +1,41 @@
+# Local container run. Ports are published on loopback only.
+name: policylens-02
+
+services:
+  api:
+    build: .
+    image: policylens:local
+    environment:
+      POLICYLENS_LLM_PROVIDER: ${POLICYLENS_LLM_PROVIDER:-fixture}
+      POLICYLENS_ALLOW_UPLOADS: ${POLICYLENS_ALLOW_UPLOADS:-false}
+      # Live mode only; passed through from your shell, never stored in the image.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - policylens-runtime:/app/.runtime
+    ports:
+      - "127.0.0.1:8102:8102"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8102/readyz', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  ui:
+    image: policylens:local
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      POLICYLENS_API_BASE_URL: http://api:8102
+    command: ["streamlit", "run", "src/policylens/ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8502"]
+    ports:
+      - "127.0.0.1:8502:8502"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8502/_stcore/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  policylens-runtime:
