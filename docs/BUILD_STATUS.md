@@ -96,7 +96,7 @@ Versions were verified against the installed packages: Python 3.12, uv 0.13.5, F
 - **Not done:**
   - Docker build: the daemon was not running, and starting a shared daemon was out of scope.
   - Live Claude smoke: no spend authorisation.
-  - The CI workflow has not run on GitHub (nothing pushed, by instruction).
+  - The CI workflow had not run on GitHub yet (nothing pushed at that point, by instruction). It has since passed; see iteration 4.
 - **Clean-copy check:**
   - Copied only the committable files (124 files, 2.2 MB; no `.venv`, `.runtime`, caches or `.env`) to an ignored folder inside the project.
   - Ran from there: `uv sync --frozen` (`.venv` 774 MB), seed (28 added, 131/131 vectors), ruff check, ruff format check (64 files), mypy (48 files, no issues).
@@ -151,3 +151,15 @@ Versions were verified against the installed packages: Python 3.12, uv 0.13.5, F
   - h14 used one verification-feedback regeneration. h20 and h25 used two Claude rewrites, then abstained at the gate.
   - 13 calls in total, about $0.078. p50 latency: 3.9 s advanced, 1.9 s baseline.
 - **Total live spend in this build: about $0.09** (estimated from API token counts at list price).
+
+### Iteration 4: license, first commit and push (2026-12-22)
+- **User decisions:** MIT license; public repo `Abaidullah-Ramay/policylens` under the personal GitHub account.
+- **License:** added `LICENSE` and set `license = "MIT"` in `pyproject.toml`. The Dockerfile now copies `LICENSE`, which the package build needs.
+- **Repo:** `git init -b main` inside this project folder only; the parent remains untracked.
+  - Initial commit `a774bb2`: 130 files, 2.3 MB.
+  - A dry run with a throwaway index confirmed that `.env`, `.venv`, `.runtime` and `data/cache` are ignored, and no key material is present.
+- **Push:** the SSH key belongs to a different GitHub account, so the remote uses HTTPS with the GitHub CLI credential for this account, configured per command; no global git config was changed.
+  - Adding the workflow file required the `workflow` token scope, which the user granted through a device sign-in.
+- **First GitHub Actions run** ([run 51027367424](https://github.com/Abaidullah-Ramay/policylens/actions/runs/51027367424)): **success**.
+  - Lint, format, mypy and pytest pass (109 passed, 1 skipped).
+  - Seed and fixture eval reproduced the committed numbers exactly: dev 2 known failures (d04, d40), holdout abstention 9/10 (h22).
