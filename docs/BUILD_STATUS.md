@@ -156,10 +156,11 @@ Versions were verified against the installed packages: Python 3.12, uv 0.13.5, F
 - **User decisions:** MIT license; public repo `Abaidullah-Ramay/policylens` under the personal GitHub account.
 - **License:** added `LICENSE` and set `license = "MIT"` in `pyproject.toml`. The Dockerfile now copies `LICENSE`, which the package build needs.
 - **Repo:** `git init -b main` inside this project folder only; the parent remains untracked.
-  - Initial commit `a774bb2`: 130 files, 2.3 MB.
+  - Initial commit: 130 files, 2.3 MB. Its ID was originally `a774bb2`; it is now `f6c0d07` after the author email was changed (below).
   - A dry run with a throwaway index confirmed that `.env`, `.venv`, `.runtime` and `data/cache` are ignored, and no key material is present.
 - **Push:** the SSH key belongs to a different GitHub account, so the remote uses HTTPS with the GitHub CLI credential for this account, configured per command; no global git config was changed.
   - Adding the workflow file required the `workflow` token scope, which the user granted through a device sign-in.
 - **First GitHub Actions run** ([run 51027367424](https://github.com/Abaidullah-Ramay/policylens/actions/runs/51027367424)): **success**.
   - Lint, format, mypy and pytest pass (109 passed, 1 skipped).
   - Seed and fixture eval reproduced the committed numbers exactly: dev 2 known failures (d04, d40), holdout abstention 9/10 (h22).
+- **Author email hidden.** Both commits were rewritten to use the GitHub no-reply address (repo-local `user.email`; global git config unchanged) and force-pushed. The file contents are identical. The CI run above ran on the original commit IDs.
